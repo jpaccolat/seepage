@@ -105,13 +105,28 @@ def get_gaussian_parameters(name):
     associated to a textural class according to Rosetta3.
     """
 
-    if name == 'SAND':
+    if name == 'CLAY':
         p = {
-            'K': [2.808, 0.59],
-            'alpha': [-1.453, 0.25],
-            'n': [0.502, 0.18]
+            'K': [1.169, 0.92],
+            'alpha': [-1.825, 0.68],
+            'n': [0.098, 0.07]
         }
+
+    if name == 'CLAY_LOAM':
+        p = {
+            'K': [0.913, 1.09],
+            'alpha': [-1.801, 0.69],
+            'n': [0.151, 0.12]
+        }
+
+    if name == 'LOAM':
     
+        p = {
+            'K': [1.081, 0.92],
+            'alpha': [-1.954, 0.73],
+            'n': [0.168, 0.13]
+        }
+
     if name == 'LOAM_SAND':
 
         p = {
@@ -120,6 +135,29 @@ def get_gaussian_parameters(name):
             'n': [0.242, 0.16]
         }
 
+    if name == 'SAND':
+        p = {
+            'K': [2.808, 0.59],
+            'alpha': [-1.453, 0.25],
+            'n': [0.502, 0.18]
+        }
+
+    if name == 'SAND_CLAY':
+    
+        p = {
+            'K': [1.055, 0.89],
+            'alpha': [-1.476, 0.57],
+            'n': [0.082, 0.06]
+        }
+
+    if name == 'SAND_CLAY_LOAM':
+        
+        p = {
+            'K': [1.120, 0.85],
+            'alpha': [-1.676, 0.71],
+            'n': [0.124, 0.12]
+        }
+    
     if name == 'SAND_LOAM':
 
         p = {
@@ -128,29 +166,7 @@ def get_gaussian_parameters(name):
             'n': [0.161, 0.11]
         }
 
-    if name == 'LOAM':
-
-        p = {
-            'K': [1.081, 0.92],
-            'alpha': [-1.954, 0.73],
-            'n': [0.168, 0.13]
-        }
-
-    if name == 'SILT_LOAM':
-        p = {
-            'K': [1.261, 0.74],
-            'alpha': [-2.296, 0.57],
-            'n': [0.221, 0.14]
-        }
-
     if name == 'SILT':
-        p = {
-            'K': [1.641, 0.27],
-            'alpha': [-2.182, 0.30],
-            'n': [0.225, 0.13]
-        }
-
-    if name == 'CLAY':
         p = {
             'K': [1.641, 0.27],
             'alpha': [-2.182, 0.30],
@@ -164,6 +180,19 @@ def get_gaussian_parameters(name):
             'n': [0.121, 0.10]
         }
 
+    if name == 'SILT_CLAY_LOAM':
+        p = {
+            'K': [1.046, 0.76],
+            'alpha': [-2.076, 0.59],
+            'n': [0.182, 0.13]
+        }
+
+    if name == 'SILT_LOAM':
+        p = {
+            'K': [1.261, 0.74],
+            'alpha': [-2.296, 0.57],
+            'n': [0.221, 0.14]
+        }
 
     return p
 
