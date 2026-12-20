@@ -15,6 +15,16 @@ The user defines the aquifer texture: SAND or SAND_LOAM.
 The user defines the upper and lower bounds of the other parameters. Stage and
 clogging thickness are drawn from a uniform distribution, while clogging
 conductivity is drawn from a log-uniform distribution.
+
+-------------------------------------------------------------------------------
+Usage:
+1) box plot (Fig.7)
+python exp4.py --aq_para <para> --texture <texture> --all_configs
+in ./experiments with <para>=vGM and BCB and <texture>=SAND and SAND_LOAM
+2) correlations
+python exp4.py --aq_para <para> --texture <texture>
+in ./experiments with <para>=vGM and BCB and <texture>=SAND and SAND_LOAM
+-------------------------------------------------------------------------------
 """
 
 ####################
@@ -63,15 +73,17 @@ def draw_samples(args):
 
     # aquifer properties
     bounds = {
-        'K': [0, np.inf],
-        'hg': [0, np.inf],
-        'n': [args.nmin, np.inf]
+        'ksat': [0, np.inf],
+        'alpha': [0, np.inf],
+        'n': [args.nmin, np.inf],
+        'thetares': [0, 1],
+        'thetasat': [0, 1]
     }
 
     aq = rose.sample_from_class(args.texture, args.n_sample, bounds=bounds)
-    aq_cond = aq['K']
-    aq_scale = aq['hg']
-    aq_shape = aq['n']
+    aq_cond = aq['ksat']
+    aq_scale = aq['scale_vg']
+    aq_shape = aq['shape_vg']
 
     if args.aq_para == 'BCB':
         b = 0.5 * (5 * aq_shape - 1)
@@ -120,10 +132,12 @@ def run(args):
     print(f'{idx.sum()} valid configurations')
 
     q_mf = q_modflow(stage[idx], cl_cond[idx], cl_th[idx])
-    q_ap_d = q_approx_full(stage[idx], cl_cond[idx], cl_th[idx], aq_cond[idx],
-                           aq_scale[idx], aq_shape[idx], args.aq_para)
-    q_ex_d = q_exact_full(stage[idx], cl_cond[idx], cl_th[idx], aq_cond[idx],
-                          aq_scale[idx], aq_shape[idx], args.aq_para)
+    q_ap_d = q_approx_full(stage[idx], cl_cond[idx], cl_th[idx],
+                           aq_cond=aq_cond[idx], aq_scale=aq_scale[idx],
+                           aq_shape=aq_shape[idx], aq_para=args.aq_para)
+    q_ex_d = q_exact_full(stage[idx], cl_cond[idx], cl_th[idx],
+                          aq_cond=aq_cond[idx], aq_scale=aq_scale[idx],
+                          aq_shape=aq_shape[idx], aq_para=args.aq_para)
     df.loc[idx, 'rel_err_mf'] = (q_mf - q_ex_d) / q_ex_d
     df.loc[idx, 'rel_err_dis'] = (q_ap_d - q_ex_d) / q_ex_d
         
@@ -161,9 +175,10 @@ def run(args):
         # scan approximate solution over a dense interval
         n_dense = 10 * n_sparse
         w_dense = np.linspace(0, 2 * depth_dis[i], n_dense)
-        q_ap = q_approx(w_dense, np.ones_like(w_dense) * stage[i], cl_cond[i],
-                        cl_th[i], aq_cond[i], aq_scale[i], aq_shape[i],
-                        args.aq_para)
+        q_ap = q_approx(
+            w_dense, np.ones_like(w_dense) * stage[i], cl_cond[i], cl_th[i], aq_cond[i],
+            aq_scale=aq_scale[i], aq_shape=aq_shape[i], aq_para=args.aq_para
+        )
         
         # compute relative error
         q_ex = np.interp(w_dense, w_sparse, q_ex)
@@ -173,33 +188,8 @@ def run(args):
     df.to_csv(args.path / 'rel_error.csv', sep=',', index=True, header=True)
     print(f'Data stored in {args.path / 'rel_error.csv'}')
 
-def main():
-
-    parser = argparse.ArgumentParser(prog='exp4', description='')
-    parser.add_argument('--aq_para', type=str, required=True,
-                        help='vGM or BCB')
-    parser.add_argument('--texture', type=str, required=True,
-                        help='SAND or SAND_LOAM')
-    parser.add_argument('--n_sample', type=int, required=True,
-                        help='number of samples')
-    parser.add_argument('--nmin', type=float, default=1.1,
-                        help='Minimal value of the vGM shape parameter')
-    parser.add_argument('--MIN_cl_th', type=float, default=0)
-    parser.add_argument('--MAX_cl_th', type=float, default=2)
-    parser.add_argument('--MIN_stage', type=float, default=0)
-    parser.add_argument('--MAX_stage', type=float, default=6)
-    parser.add_argument('--MIN_LOG_cl_cond', type=float, default=-8)
-    parser.add_argument('--MAX_LOG_cl_cond', type=float, default=-6)
-    parser.add_argument('--output', type=str, default=None,
-                        help='Path to directory')
-    parser.add_argument('--clean', default=False, const=True, nargs='?',
-                        help='Empty output folder')
-    args = parser.parse_args()
-
-    # set default output directory name
-    if args.output is None:
-        args.output = f'exp4_{args.aq_para}_{args.texture}'
-
+def prepare_output_dir(args):
+    
     # handle output directory
     args.path = pathlib.Path(args.output)
     try:
@@ -216,8 +206,52 @@ def main():
             else:
                 return 0
 
-    # run experiment
-    run(args)
+def main():
+
+    parser = argparse.ArgumentParser(prog='exp4', description='')
+    parser.add_argument('--aq_para', type=str, required=True,
+                        help='vGM or BCB')
+    parser.add_argument('--texture', type=str, required=True,
+                        help='SAND or SAND_LOAM')
+    parser.add_argument('--n_sample', type=int, default=1000,
+                        help='number of samples')
+    parser.add_argument('--nmin', type=float, default=1.1,
+                        help='Minimal value of the vGM shape parameter')
+    parser.add_argument('--all_configs', action=argparse.BooleanOptionalAction,
+                        help="Split the analyses in three stream types as in the published article")
+    parser.add_argument('--MIN_cl_th', type=float, default=0)
+    parser.add_argument('--MAX_cl_th', type=float, default=2)
+    parser.add_argument('--MIN_stage', type=float, default=0)
+    parser.add_argument('--MAX_stage', type=float, default=6)
+    parser.add_argument('--MIN_LOG_cl_cond', type=float, default=-8)
+    parser.add_argument('--MAX_LOG_cl_cond', type=float, default=-6)
+    parser.add_argument('--output', type=str, default=None,
+                        help='Path to directory')
+    parser.add_argument('--clean', default=True, const=True, nargs='?',
+                        help='Empty output folder')
+    args = parser.parse_args()
+    
+    if args.all_configs:
+        streams = {
+            "large": {"hup": [2, 6], "wc": [0.5, 2]},
+            "medium": {"hup": [0.5, 2], "wc": [0.1, 0.5]},
+            "small": {"hup": [0.02, 0.5], "wc": [0.01, 0.1]}
+        }
+        for config, bounds in streams.items():
+            args.output = f'data/exp4_{config}_{args.aq_para}_{args.texture}'
+            args.MIN_cl_th = bounds["hup"][0]
+            args.MAX_cl_th = bounds["hup"][1]
+            args.MIN_stage = bounds["wc"][0]
+            args.MAX_stage = bounds["wc"][1]
+            print(f"Stream type: {config}")
+            prepare_output_dir(args)
+            run(args)
+
+    else:
+        if args.output is None:
+            args.output = f'data/exp4_{args.aq_para}_{args.texture}'
+        prepare_output_dir(args)
+        run(args)
     
 if __name__ == '__main__':
     main()

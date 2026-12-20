@@ -16,6 +16,13 @@ for q0_ns and q0_sh are respectively x_sh^-0.5 to x_sh^0.5 and x_sh^0.5 to
 x_sh^1.5. These bounds are chosen to equally span the regimes.
 
 Fits of a_ns(b) and a_sh(b) are given in the companion notebook.
+
+
+-------------------------------------------------------------------------------
+Usage:
+python exp2.py --aq_para <para>
+in ./experiments with <para>=vGM or BCB
+-------------------------------------------------------------------------------
 """
 
 ####################
@@ -227,7 +234,7 @@ def main():
 
     # set default output directory name
     if args.output is None:
-        args.output = f'exp2_{args.aq_para}'
+        args.output = f'data/exp2_{args.aq_para}'
 
     # handle output directory
     args.path = pathlib.Path(args.output)

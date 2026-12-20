@@ -11,6 +11,12 @@ are user defined.
 The exact solution with finite water table depth requires solving a BVP, which 
 requires much more time. It is thus treated apart, with a smaller exponent:
 n_BVP. If the latter is not specified, this solution is discarded.
+
+-------------------------------------------------------------------------------
+Usage:
+python exp5.py --aq_para <para> --texture <texture>
+in ./experiments with <para>=vGM and BCB and <texture>=SAND and SAND_LOAM
+-------------------------------------------------------------------------------
 """
 
 ####################
@@ -60,15 +66,17 @@ def draw_samples(args, N):
     """
 
     bounds = {
-        'K': [0, np.inf],
-        'hg': [0, np.inf],
-        'n': [args.nmin, np.inf]
+        'ksat': [0, np.inf],
+        'alpha': [0, np.inf],
+        'n': [args.nmin, np.inf],
+        'thetares': [0, 1],
+        'thetasat': [0, 1]
     }
 
     aq = rose.sample_from_class(args.texture, N, bounds=bounds)
-    aq_cond = aq['K'].values
-    aq_scale = aq['hg'].values
-    aq_shape = aq['n'].values
+    aq_cond = aq['ksat'].values
+    aq_scale = aq['scale_vg'].values
+    aq_shape = aq['shape_vg'].values
 
     if args.aq_para == 'BCB':
         b = 0.5 * (5 * aq_shape - 1)
@@ -178,7 +186,7 @@ def main():
 
     # set default output directory name
     if args.output is None:
-        args.output = f'exp5_{args.aq_para}_{args.texture}'
+        args.output = f'data/exp5_{args.aq_para}_{args.texture}'
 
     # handle output directory
     args.path = pathlib.Path(args.output)

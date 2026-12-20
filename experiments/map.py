@@ -88,11 +88,11 @@ def get_region(sb, N=1000, n=20):
                                             size=N)
     elif type(sb['cl_texture']) == str:
         df = sample_from_class(sb['cl_texture'], N)
-        cl_cond = df['K'].values
+        cl_cond = df['ksat'].values
     else:
         f_silt = lambda x: 100 - x
         df = sample_from_fraction(sb['cl_texture'], f_silt, N, n)
-        cl_cond = df['K'].values
+        cl_cond = df['ksat'].values
 
 
     # generate aquifer
@@ -123,15 +123,15 @@ def get_region(sb, N=1000, n=20):
 
     elif type(sb['aq_texture']) == str:
         df = sample_from_class(sb['aq_texture'], N)
-        aq_cond = df['K'].values
-        aq_scale = df['hg'].values
-        aq_shape = df['n'].values
+        aq_cond = df['ksat'].values
+        aq_scale = df['scale_vg'].values
+        aq_shape = df['shape_vg'].values
     else:
         f_silt = lambda x: 100 - x
         df = sample_from_fraction(sb['aq_texture'], f_silt, N, n)
-        aq_cond = df['K'].values
-        aq_scale = df['hg'].values
-        aq_shape = df['n'].values
+        aq_cond = df['ksat'].values
+        aq_scale = df['scale_vg'].values
+        aq_shape = df['shape_vg'].values
     
 
     # convert to infiltrability space

@@ -5,5 +5,5 @@ __pycache__/
 .ipynb_checkpoints
 experiments/exp4_EGU.ipynb
 
-# output folders
-data/
+# data
+experiments/data/exp*

@@ -16,6 +16,12 @@ rates.csv
 
 The maximum log-log slope and the transition interval sizes are saved in
 sl_it.csv
+
+-------------------------------------------------------------------------------
+Usage:
+python exp1.py --aq_para <para>
+in ./experiments with <para>=vGM or BCB
+-------------------------------------------------------------------------------
 """
 
 ####################
@@ -279,7 +285,7 @@ def main():
 
     # set default output directory name
     if args.output is None:
-        args.output = f'exp1_{args.aq_para}'
+        args.output = f'data/exp1_{args.aq_para}'
 
     # handle output directory
     args.path = pathlib.Path(args.output)

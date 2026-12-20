@@ -6,6 +6,16 @@ Compute exact and approximate seepage over the infiltrability plane. The goal
 is to plot the relative error on the plane for different shape parameters and
 values of a_nsh -- the merging exponent -- to motivate and expression for 
 a_nsh(b). The latter is discussed in the companion notebook.
+
+-------------------------------------------------------------------------------
+Usage:
+1) varying a_nsh:
+python exp3.py --aq_para vGM --C_NSH <C>
+in ./experiments with <C>=0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3, 1.4
+2) chosen a_nsh(b) function
+python exp3.py --aq_para <para>
+in ./experiments with <para>=vGM or BCB
+-------------------------------------------------------------------------------
 """
 
 ####################
@@ -199,7 +209,7 @@ def main():
 
     # set default output directory name
     if args.output is None:
-        args.output = f'exp3_{args.aq_para}'
+        args.output = f'data/exp3_{args.aq_para}'
 
     # handle output directory
     args.path = pathlib.Path(args.output)
